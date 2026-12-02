@@ -148,7 +148,7 @@ int main(int argc, char **argv)
     char  *plist, *tok, *save = NULL;
     char  *summary;
     size_t slen = 0;
-    long   counts[MAX_THREADS];
+    long   counts[MAX_THREADS], chars[MAX_THREADS];
     char   last;
     struct sched_param sp;
     int    main_rt = 0;
@@ -264,11 +264,13 @@ int main(int argc, char **argv)
     /* junta as letras repetidas e conta quantos blocos cada thread teve */
     summary = malloc((size_t)size + 1);
     memset(counts, 0, sizeof(counts));
+    memset(chars, 0, sizeof(chars));
     last = 0;
     for (i = 0; i < size; i++) {
         char c = buffer[i];
         if (c == 0)
             continue;
+        chars[c - 'A']++;
         if (c != last) {
             summary[slen++] = c;
             counts[c - 'A']++;
@@ -280,7 +282,7 @@ int main(int argc, char **argv)
     printf("\n--- Apos pos-processamento ---\n");
     print_wrapped(summary, slen);
     for (i = 0; i < nthreads; i++)
-        printf("%c = %ld\n", targs[i].ch, counts[i]);
+        printf("%c = %ld blocos, %ld caracteres\n", targs[i].ch, counts[i], chars[i]);
 
     free(summary);
     free(buffer);
